@@ -1,8 +1,25 @@
 import asyncio
 from bleak import BleakScanner
 
-device_name = "Kantuta's phone"
 
-BleakScanner.find_device_by_name
+async def get_devices(timeout: float = 5.0):
+    devices = await BleakScanner.discover(timeout=timeout)
+    return devices
 
-def callback(device, advertising data):
+device_searchterm = "Kantuta"
+
+
+async def main():
+    devices = await get_devices(timeout=5.0)
+
+    correct_device = [d for d in devices if d.name and device_searchterm in d.name]
+
+    if correct_device:
+        correct_device = correct_device[0]
+        print(f"Found: {correct_device.name} - {correct_device.address}")
+    else:
+        print("None found")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
