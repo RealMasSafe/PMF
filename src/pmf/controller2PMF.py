@@ -20,6 +20,10 @@ async def main():
     else:
         print("None found")
 
+    results = await BleakScanner.discover(timeout=10.0, return_adv=True)
+    for device, adv in results.values():
+        if device.name and device_searchterm in device.name:
+            print(f"{device.name}: {adv.rssi} dBm")
 
 if __name__ == "__main__":
     asyncio.run(main())
