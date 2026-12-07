@@ -4,7 +4,7 @@ import sys
 import pyqtgraph as pg
 from PySide6 import QtWidgets
 from PySide6.QtCore import Slot, QTimer
-from pmf.controller_test import Phone_Connect, get_device_names
+from pmf.controller import Phone_Connect, get_device_names
 
 pg.setConfigOption("background", "w")
 pg.setConfigOption("foreground", "k")
