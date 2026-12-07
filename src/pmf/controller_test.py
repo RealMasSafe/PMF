@@ -2,6 +2,7 @@ import asyncio
 import statistics
 from bleak import BleakScanner
 from pmf.arduino_device import ArduinoVISADevice, list_resources
+import numpy as np
 import pyvisa
 
 async def get_device_names():
@@ -40,6 +41,7 @@ class Phone_Connect:
         return True
 
     def get_rssi(self):
+        avg_rssi_value = np.array([])
         return self.signal
 
     def light_value(self, rssi, low_rssi = RSSI_MIN, high_rssi = RSSI_MAX):
