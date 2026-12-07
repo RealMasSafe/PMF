@@ -6,6 +6,8 @@ import pyvisa
 
 
 class Phone_Connect:
+    RSSI_MIN = -90 
+    RSSI_MAX = -32
 
     def __init__(self, phone: str, scan_time: float = 0.1):
         self.search_name = phone
@@ -17,7 +19,7 @@ class Phone_Connect:
     async def bluetooth_scan(self):
         results = await BleakScanner.discover(timeout=self.scan_time, return_adv=True)
         for device, adv in results.values():
-            name = device.name or adv.local_name   # Android often puts the name in adv
+            name = device.name or adv.local_name 
             if name and self.search_name in name:
                 return name, int(adv.rssi)
         return None, None
@@ -35,22 +37,22 @@ class Phone_Connect:
     def get_rssi(self):
         return self.signal
 
+    def light_value(self, rssi, low_rssi = RSSI_MIN, high_rssi = RSSI_MAX):
+        frac = (rssi - low_rssi) / (high_rssi - low_rssi)
+        frac = max(0.0, min(1.0, frac))
+        return int(frac * 1023)
+
 
 if __name__ == "__main__":
     list_wow = list_resources()
     print(list_wow)
     led_device = ArduinoVISADevice("ASRL/dev/cu.usbmodem1101::INSTR")
-    phone = Phone_Connect("Kantuta")
+    phone = Phone_Connect("iPhoneBlA")
     while True:
         if phone.update():
-            print(f"{phone.phone_name}: {phone.signal} dBm ")
-            if -60 <= phone.signal < -40:
-                led_device.set_output_value(1024)
-            elif -70 <= phone.signal < -60:
-                led_device.set_output_value(750)
-            elif -80 <= phone.signal < -70:
-                led_device.set_output_value(540)
-            elif phone.signal < -80:
-                    led_device.set_output_value(440)
+            rssi_value = phone.signal
+            print(f"{phone.phone_name}: {rssi_value} dBm ")
+            print(phone.light_value(phone.signal))
+            led_device.set_output_value(phone.light_value(rssi_value))
         else:
             print("Phone not found")
