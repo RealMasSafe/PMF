@@ -1,9 +1,12 @@
 import asyncio
 import statistics
-from bleak import BleakScanner
-from pmf.arduino_device import ArduinoVISADevice, list_resources
+
 import numpy as np
 import pyvisa
+from bleak import BleakScanner
+
+from pmf.arduino_device import ArduinoVISADevice, list_resources
+
 
 async def get_device_names():
     devices = await BleakScanner.discover(timeout=5.0)
@@ -14,13 +17,13 @@ class Phone_Connect:
     RSSI_MIN = -80
     RSSI_MAX = -40
 
-    def __init__(self, phone: str, scan_time: float = 1):
+    def __init__(self, phone: str, scan_time: float = 1, arduino_string):
         self.search_name = phone
         self.scan_time = scan_time
         self.signal = None
         self.phone_name = None
         self.readings = []
-        self.led_device = ArduinoVISADevice("ASRL/dev/cu.usbmodem1101::INSTR")
+        self.led_device = ArduinoVISADevice(arduino_string)
 
     async def bluetooth_scan(self):
         results = await BleakScanner.discover(timeout=self.scan_time, return_adv=True)
@@ -53,13 +56,13 @@ class Phone_Connect:
 if __name__ == "__main__":
     list_wow = list_resources()
     print(list_wow)
-    led_device = ArduinoVISADevice("ASRL/dev/cu.usbmodem1101::INSTR")
-    phone = Phone_Connect("Motomotophone")
+    arduino_string = "ASRL14::INSTR"
+    phone = Phone_Connect("Motomotophone", arduino_string = arduino_string)
     while True:
         if phone.update():
             rssi_value = phone.signal
             print(f"{phone.phone_name}: {rssi_value} dBm")
             print(phone.light_value(phone.signal))
-            led_device.set_output_value(phone.light_value(rssi_value))
+            phone.led_device.set_output_value(phone.light_value(rssi_value))
         else:
             print("Phone not found")

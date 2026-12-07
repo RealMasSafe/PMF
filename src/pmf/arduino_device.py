@@ -1,4 +1,4 @@
-"""Here th connection with the device is created and commands are added to it"""
+"""Here the connection with the device is created and commands are added to it"""
 
 import pyvisa
 import pmf.ADC_value as adc

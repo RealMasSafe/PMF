@@ -3,8 +3,10 @@ import sys
 
 import pyqtgraph as pg
 from PySide6 import QtWidgets
-from PySide6.QtCore import Slot, QTimer
+from PySide6.QtCore import QTimer, Slot
+
 from pmf.controller import Phone_Connect, get_device_names
+from pmf.arduino_device import list_resources
 
 pg.setConfigOption("background", "w")
 pg.setConfigOption("foreground", "k")
@@ -26,9 +28,16 @@ class UserInterface(QtWidgets.QMainWindow):
         port = QtWidgets.QHBoxLayout()
         vbox.addLayout(port)
 
+        # bluetooth devices
         self.choose_port = QtWidgets.QComboBox()
         port.addWidget(QtWidgets.QLabel("Devices:"))
         port.addWidget(self.choose_port)
+
+        # choose arduino
+        self.arduino_string = QtWidgets.QComboBox()
+        self.arduino_string.addItems(list_resources())
+        port.addWidget(QtWidgets.QLabel("Arduino:"))
+        port.addWidget(self.arduino_string)
 
         controls_1 = QtWidgets.QHBoxLayout()
         vbox.addLayout(controls_1)
@@ -61,7 +70,7 @@ class UserInterface(QtWidgets.QMainWindow):
             self.search_button.setText("Search")
             return
 
-        self.phone = Phone_Connect(self.choose_port.currentText())
+        self.phone = Phone_Connect(self.choose_port.currentText(), arduino_string=self.arduino_string.currentText())
         self.timer.start()
         self.search_button.setText("Stop")
 
@@ -80,6 +89,10 @@ class UserInterface(QtWidgets.QMainWindow):
 
 def main():
     app = QtWidgets.QApplication(sys.argv)
+
+    from bleak.backends.winrt.util import uninitialize_sta
+    uninitialize_sta()
+
     ui = UserInterface()
     ui.show()
     sys.exit(app.exec())
