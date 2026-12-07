@@ -10,7 +10,7 @@ async def get_device_names():
     return names
 
 class Phone_Connect:
-    RSSI_MIN = -80 
+    RSSI_MIN = -80
     RSSI_MAX = -40
 
     def __init__(self, phone: str, scan_time: float = 1):
@@ -56,7 +56,7 @@ if __name__ == "__main__":
     while True:
         if phone.update():
             rssi_value = phone.signal
-            print(f"{phone.phone_name}: {rssi_value} dBm ")
+            print(f"{phone.phone_name}: {rssi_value} dBm")
             print(phone.light_value(phone.signal))
             led_device.set_output_value(phone.light_value(rssi_value))
         else:
