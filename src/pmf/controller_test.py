@@ -4,17 +4,22 @@ from bleak import BleakScanner
 from pmf.arduino_device import ArduinoVISADevice, list_resources
 import pyvisa
 
+async def get_device_names():
+    devices = await BleakScanner.discover(timeout=5.0)
+    names = [d.name for d in devices if d.name]
+    return names
 
 class Phone_Connect:
-    RSSI_MIN = -90 
-    RSSI_MAX = -32
+    RSSI_MIN = -80 
+    RSSI_MAX = -40
 
-    def __init__(self, phone: str, scan_time: float = 0.1):
+    def __init__(self, phone: str, scan_time: float = 1):
         self.search_name = phone
         self.scan_time = scan_time
         self.signal = None
         self.phone_name = None
         self.readings = []
+        self.led_device = ArduinoVISADevice("ASRL/dev/cu.usbmodem1101::INSTR")
 
     async def bluetooth_scan(self):
         results = await BleakScanner.discover(timeout=self.scan_time, return_adv=True)
@@ -47,7 +52,7 @@ if __name__ == "__main__":
     list_wow = list_resources()
     print(list_wow)
     led_device = ArduinoVISADevice("ASRL/dev/cu.usbmodem1101::INSTR")
-    phone = Phone_Connect("iPhoneBlA")
+    phone = Phone_Connect("Motomotophone")
     while True:
         if phone.update():
             rssi_value = phone.signal
